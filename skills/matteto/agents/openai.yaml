@@ -1,0 +1,4 @@
+interface:
+  display_name: "Matteto"
+  short_description: "Compare Matt Pocock Skills and pstack, then recommend one"
+  default_prompt: "Use $matteto to recommend one skill for my current task and explain when the other pack fits better."

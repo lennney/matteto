@@ -1,0 +1,36 @@
+name: "Wrong skill recommendation · 推荐不合适"
+description: "Share a small example where Matteto picked the wrong skill or started work."
+title: "[Routing] "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Replace project details with a made-up example. Leave out logs, credentials and private code.
+        换成能复现问题的虚构例子就好，请勿粘贴私人代码、日志或凭据。
+  - type: textarea
+    id: request
+    attributes:
+      label: "What did you ask? / 当时怎么问的？"
+      placeholder: "$matteto Explain one cache miss in chat. No files."
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: "What did Matteto suggest or do? / 它推荐了什么，或做了什么？"
+      placeholder: "It recommended a course that saves files."
+    validations:
+      required: true
+  - type: textarea
+    id: signal
+    attributes:
+      label: "What should have changed the answer? / 哪条信息应该改变推荐？"
+      description: "A better outcome is enough. You don't need to know the skill name. 说清想要的结果即可，不必知道技能名。"
+      placeholder: "I needed a one-off explanation and asked for no files."
+    validations:
+      required: true
+  - type: input
+    id: setup
+    attributes:
+      label: "Host and installed packs, if known / 客户端和已装技能，可选"
+      placeholder: "Codex CLI, mattpocock/skills, backnotprop/pstack"
