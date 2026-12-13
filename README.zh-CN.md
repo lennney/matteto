@@ -1,40 +1,44 @@
 # Matteto · Matt Pocock Skills 和 pstack 怎么选
 
-[安装](#安装) · [示例](examples.md#中文示例) · [English](README.md)
+[安装](#安装) · [同名技能实测](examples.md#同名技能实测) · [English](README.md)
 
-**用一句话说清你要做什么。** Matteto 会查当前助手能用的 [Matt Pocock Skills](https://github.com/mattpocock/skills) 和 [Poteto 的 pstack](https://github.com/cursor/plugins/tree/main/pstack)，给一个首选，解释什么情况下另一套更合适。说到这里就停，用不用你决定。
+**两套都装了，这次该问谁？** 在 Codex、Claude Code 等助手里说清任务，Matteto 会让当前模型查看本地 [Matt Pocock Skills](https://github.com/mattpocock/skills) 和 [Poteto 的 pstack](https://github.com/cursor/plugins/tree/main/pstack)，推荐一个技能，说明什么条件会让它改选另一套。**用不用，你决定。**
 
-## 两套里都有一个 `teach`
+## 你看到的 `teach` 是哪一个？
 
-刚接手一个项目，十分钟后要开会。你想先弄懂一件事，缓存没命中时，请求到底去了哪里？
+十分钟后开会，你想看懂缓存代码。两套技能里都有 `teach`，其中一个会在当前目录里给你建一门课。
 
-在 Codex 里看见 `$teach`，你可能就按了回车。
+| 你现在想做什么 | 适合的技能 | 选它的原因 |
+| --- | --- | --- |
+| 分四周学 SQL | [Matt 的 `teach`](https://github.com/mattpocock/skills/blob/main/skills/productivity/teach/SKILL.md) | 保存课程和进度，下次能接着学。 |
+| 看懂缓存怎么工作、当初为什么这样设计 | [pstack 的 `teach`](https://github.com/backnotprop/pstack/blob/main/skills/teach/SKILL.md) | 结合运行流程和设计历史讲解。 |
+| 会前跟一遍缓存未命中的请求，不写文件 | [pstack 的 `how`](https://github.com/backnotprop/pstack/blob/main/skills/how/SKILL.md) | 只需走读一次请求，第三个技能反而更合适。 |
 
-[Matt 的 teach](https://github.com/mattpocock/skills/blob/main/skills/productivity/teach/SKILL.md) 会把当前目录当作学习空间，保存课程、练习和进度，方便下次接着学。[Poteto 的 teach](https://github.com/backnotprop/pstack/blob/main/skills/teach/SKILL.md) 则会讲清代码怎么工作、当初为什么这么设计。
+**我们把两份 `teach` 在用户目录和项目目录之间调换了位置。** Pi 菜单里仍然是 `/skill:teach`，对应的说明却从连续课程变成了代码讲解。[对照四个客户端的清单](examples.md#同名技能实测)
 
-光看名字，你不知道当前项目会调用哪一个。更有意思的是，**这次最合适的可能是第三个技能。**
+### 试问一句
 
 ```text
-$matteto 帮我看懂这个项目里缓存没命中时，请求怎么走。在聊天里讲明白就好，别建文件。
+$matteto 帮我看看缓存没命中时请求怎么走。只在聊天里解释，别建文件。
 ```
 
-> **推荐 pstack 的 `$how`。** 你现在只想跟一遍请求。这套环境里的 `$teach` 来自 Matt，会保存学习材料。如果想分几次系统学，再选它。
->
-> 采纳后可以发这句
+下面是 Codex 能读到两套技能时的一种回答。
+
+> **推荐 pstack 的 `$how`。** 你只想跟一遍请求。如果想保存学习材料，分几次接着学，Matt 的 `$teach` 更合适。
 >
 > `$how 沿一次缓存未命中的请求，从查找讲到返回结果。只在聊天里解释，不创建文件。`
 
-你觉得合适，再把下一句发出去。换成 Pi，同一句建议就以 `/skill:how` 开头。如果 Claude Code 的插件把它注册成 `/pstack:how`，就要保留这个前缀。
+你觉得合适，再发出建议的指令。换成 Pi，入口是 `/skill:how`。如果 Claude Code 的插件把它注册成 `/pstack:how`，就要保留前缀。无法确认来源时，Matteto 应说明歧义，避免给出可能指错的命令。
 
 ## 安装
 
-用 [skills CLI](https://github.com/vercel-labs/skills) 给当前项目加一个入口。`-a` 后面放你用的客户端。比如同一个项目用 Codex 和 Claude Code，一条命令就够了。
+用 [skills CLI](https://github.com/vercel-labs/skills) 给当前项目加一个入口。下面以 Codex 为例。
 
 ```sh
-npx skills add lennney/matteto --skill matteto -a codex claude-code --copy
+npx skills add lennney/matteto --skill matteto -a codex --copy
 ```
 
-只用 Codex 就留 `-a codex`，想在用户级安装就加 `-g`。已有入口的客户端不用重复装。
+把 `codex` 换成下表对应的客户端，同时用两个可以写 `-a codex claude-code`。用户级安装加 `-g`。已有入口的客户端不用重复装。
 
 | 客户端 | `-a` 后面填什么 | 怎么问 |
 | --- | --- | --- |
@@ -61,6 +65,10 @@ npx skills add lennney/matteto --skill matteto -a codex claude-code --copy
 | 规则都做到了，退款时会不会少退一分钱？ | Poteto 的 `$blast-radius` | 顺着金额追到退款流程，检查下游用的假设是否还成立。 |
 
 你可以对同一份改动试问两次。看它能不能讲清楚，哪条信息改变了推荐，以及“只读”“别提交”这类限制有没有保留到下一条指令里。[查看更多场景](examples.md#中文示例)
+
+## 两套可以继续分开更新吗？
+
+可以。两套沿用各自的安装和更新方式。Matteto 会读本地的 `ask-matt` 和 `poteto-help`。它无法恢复已被覆盖的文件，也不会改名或改变客户端的加载顺序。已经确定用哪一套时，直接问那套的导航就够了。
 
 ## 它凭什么选
 

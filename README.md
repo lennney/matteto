@@ -1,40 +1,46 @@
-# Matteto · Matt Pocock Skills or pstack?
+# Matteto · Matt Pocock Skills vs pstack
 
-[Install](#install) · [Examples](examples.md) · [简体中文](README.zh-CN.md)
+[Install](#install) · [The duplicate skill test](examples.md#which-teach-does-my-agent-see) · [简体中文](README.zh-CN.md)
 
-**Describe your task once.** Matteto checks your local copies of [Matt Pocock Skills](https://github.com/mattpocock/skills) and [Poteto’s pstack](https://github.com/cursor/plugins/tree/main/pstack). It recommends one skill, explains when the other pack would fit better, and stops. You decide what runs.
+**Already use both packs?** Matteto is a skill router for [Matt Pocock Skills](https://github.com/mattpocock/skills) and [Poteto’s pstack](https://github.com/cursor/plugins/tree/main/pstack). Describe a task in Codex, Claude Code or [another client](#install). Your model checks the installed instructions, recommends one skill and explains what would change the answer. **You decide whether to run it.**
 
-## Two skills called `teach`
+## Which `teach` did you install?
 
-You’re new to a codebase. You want someone to trace a cache miss before your next meeting. In Codex, you type `$teach`.
+You have ten minutes before a meeting to understand the cache. Both packs offer `teach`. One of them will start a course in your working directory.
 
-[Matt’s version](https://github.com/mattpocock/skills/blob/main/skills/productivity/teach/SKILL.md) treats the directory as a classroom. It keeps lessons and progress so you can pick up where you left off. [Poteto’s version](https://github.com/backnotprop/pstack/blob/main/skills/teach/SKILL.md) explains how the code works and why it was built that way.
+| What you want | Where to start | Why |
+| --- | --- | --- |
+| “Teach me SQL over four weeks.” | [Matt’s `teach`](https://github.com/mattpocock/skills/blob/main/skills/productivity/teach/SKILL.md) | Saves lessons and progress for next time. |
+| “Explain this cache and why we built it.” | [pstack’s `teach`](https://github.com/backnotprop/pstack/blob/main/skills/teach/SKILL.md) | Combines a walkthrough with the history behind the design. |
+| “Trace one cache miss before my meeting. No files.” | [pstack’s `how`](https://github.com/backnotprop/pstack/blob/main/skills/how/SKILL.md) | Follows the request path. A third skill fits best. |
 
-The name alone can’t tell you which one your project will load. For a quick walkthrough, **a third skill might be a better fit.**
+**We swapped the two packs’ `teach` and `tdd` folders between user and project scope.** Pi kept showing `/skill:teach`. The description changed with the project copy. [See what Pi, Copilot CLI, OpenCode and Codex listed](examples.md#which-teach-does-my-agent-see).
+
+### Try one question
 
 ```text
-$matteto Walk me through a cache miss in this repo. Just explain it here. No files.
+$matteto Walk me through one cache miss. Just explain it here. No files.
 ```
 
-> **Try `$how` from pstack.** You want the path of one request. In this setup, `$teach` belongs to Matt and saves learning materials. Pick that one if you want to come back for another lesson.
->
-> Suggested next message
+Here’s one possible reply in Codex with both packs available.
+
+> **Try pstack’s `$how`.** You want the path of one request. Matt’s `$teach` would fit if you wanted to save lessons and pick up where you left off.
 >
 > `$how Trace one cache miss from lookup to response. Explain it in chat without creating files.`
 
-Send that prompt only if you want the walkthrough. On Pi, the suggested prompt would start with `/skill:how`. In Claude Code, it might start with `/pstack:how` if that’s how your plugin exposes it.
+Matteto stops here. The suggestion should match your client. Pi uses `/skill:how`. A Claude Code plugin might expose `/pstack:how`. If the source is unclear, Matteto should flag the ambiguity and withhold the command.
 
 <a id="install-in-codex"></a>
 
 ## Install
 
-Use the [skills CLI](https://github.com/vercel-labs/skills) to add Matteto to a project. Pick your client after `-a`. For example, to use both Codex and Claude Code in the same repo, run this once.
+Already have Matt Pocock Skills and pstack? Add just Matteto to your project with the [skills CLI](https://github.com/vercel-labs/skills). This example uses Codex.
 
 ```sh
-npx skills add lennney/matteto --skill matteto -a codex claude-code --copy
+npx skills add lennney/matteto --skill matteto -a codex --copy
 ```
 
-Use just `-a codex` for Codex alone. Add `-g` for a user-level install. If your client already sees Matteto, skip the second install.
+Replace `codex` with your client below, or use `-a codex claude-code` for both. Add `-g` for a user-level install. If your client already sees Matteto, skip the second install.
 
 | Client | Use after `-a` | How to ask |
 | --- | --- | --- |
@@ -49,7 +55,7 @@ Use just `-a codex` for Codex alone. Add `-g` for a user-level install. If your 
 
 In **T3 Code**, use the row for the provider in your thread. In [VS Code](https://code.visualstudio.com/docs/agent-customization/agent-skills) with Copilot, copy [skills/matteto](skills/matteto) into `.github/skills/` and select `matteto` in the `/` menu. For a custom Hermes profile, copy it into that profile’s `skills/` directory. [See what was tested](examples.md#client-checks).
 
-**Already have both packs?** Keep them. Matteto adds only the router. The current session needs access to both packs’ instructions for a comparison. If you’re starting fresh, see [Matt’s setup guide](https://github.com/mattpocock/skills#installation-30-second-setup) and [pstack’s standalone installer](https://github.com/backnotprop/pstack#install). Check which `teach` and `tdd` you want before installing skills with overlapping names. If you only use one pack, its own `ask-matt` or `poteto-help` may be enough.
+**Starting fresh?** A comparison needs access to both packs’ instructions. See [Matt’s setup guide](https://github.com/mattpocock/skills#installation-30-second-setup) and [pstack’s standalone installer](https://github.com/backnotprop/pstack#install). Check which `teach` and `tdd` you want before installing skills with overlapping names. If you only use one pack, its own `ask-matt` or `poteto-help` may be enough.
 
 ## Same diff, different question
 
@@ -61,6 +67,10 @@ A teammate changed how discounts round. You have time for one check before revie
 | “The ticket is covered. Can a customer still get the wrong refund?” | Poteto · `$blast-radius` | Follow the amount into the refund path and check the downstream assumption. |
 
 Try both prompts on the same change. A useful answer tells you what changed the recommendation and keeps limits like “read only” in the prompt. [See more examples](examples.md).
+
+## Can I keep both packs installed?
+
+Yes. Update each pack through its original installer. Matteto reads the local guides, including `ask-matt` and `poteto-help`. It cannot recover an overwritten file, rename a skill or change which copy your client loads. If you already know which pack you want, ask its guide directly.
 
 ## How it chooses
 
